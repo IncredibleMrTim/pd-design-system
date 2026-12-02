@@ -78,6 +78,30 @@ export interface JobCardProps {
  * The CSS variables panel below lists every variable with what it sets and its
  * default. The Theme Variables story lets you try them, and Parent Overrides
  * shows the same thing as a test.
+ *
+ * ## Stage dot and badge colors
+ *
+ * The stage dot and the badge both take a `color` from the job, and what the
+ * card does with it depends on the value:
+ *
+ * - **A numbered slot** (`dot1` to `dot10` for the stage, `badge1` to `badge10`
+ *   for the badge) takes its color from that slot's variable, for example
+ *   `--job-card-summary-stage-dot-3` or `--job-card-badge-3-bg`. The slot
+ *   names say nothing about a color, so the using app decides what each one
+ *   looks like and can change it in one place.
+ * - **An old color name** (`gray`, `yellow`, `red`, `orange`, `green`, `blue`
+ *   or `purple`) still works. It is an alias for slots 1 to 7 in that order, so
+ *   it looks as it always did and follows its slot's variable.
+ * - **Any other CSS color**, such as `#0ea5e9`, is used exactly as given. No
+ *   variable changes it, so the job's own color always wins.
+ * - **No color on a stage** gives the default dot, which reads
+ *   `--job-card-summary-stage-dot` and falls back to grey. Every stage without
+ *   a color shares that one value, so give each stage a color if they should
+ *   look different. A badge always needs a color.
+ *
+ * Slots 1 to 7 start as gray, yellow, red, orange, green, blue and purple, and
+ * slots 8 to 10 start grey. A misspelled slot, such as `dot11`, is treated as a
+ * CSS color. That isn't valid, so nothing is drawn and there is no warning.
  */
 export const JobCard = ({
   job,

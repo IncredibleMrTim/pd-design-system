@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { Flag, GripVertical, Lock, PackagePlus, Zap } from "lucide-react"
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { JobCard } from "./JobCard"
 import type { JobCardColor, JobCardData, JobCardPillTone } from "./JobCardTypes"
@@ -31,6 +31,28 @@ const fullJob: JobCardData = {
   ],
   banner: { label: "2 items need setting up", icon: <PackagePlus aria-hidden="true" /> },
 }
+
+// Controls send edited args through JSON, which turns an icon into an empty
+// object and crashes the render. So the Playground's `job` carries no icons and
+// puts them back by label when it renders.
+const PILL_ICONS: Record<string, ReactNode> = {
+  Urgent: <Zap aria-hidden="true" />,
+  Flagged: <Flag aria-hidden="true" />,
+  Locked: <Lock aria-hidden="true" />,
+}
+const BANNER_ICON = <PackagePlus aria-hidden="true" />
+
+const withoutIcons = (job: JobCardData): JobCardData => ({
+  ...job,
+  pills: job.pills?.map((pill) => ({ ...pill, icon: undefined })),
+  banner: job.banner && { ...job.banner, icon: undefined },
+})
+
+const withIcons = (job: JobCardData): JobCardData => ({
+  ...job,
+  pills: job.pills?.map((pill) => ({ ...pill, icon: PILL_ICONS[pill.label] })),
+  banner: job.banner && { ...job.banner, icon: BANNER_ICON },
+})
 
 const meta = {
   title: "Components/JobCard",
@@ -171,6 +193,73 @@ export const StageDefaultColor: Story = {
   },
 }
 
+const SLOT_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+// Slots 1 to 7 start as the old named colors, 8 to 10 start grey.
+const SLOT_COLORS = ["gray", "yellow", "red", "orange", "green", "blue", "purple", "gray", "gray", "gray"]
+
+/** A stage can name a numbered slot, `dot1` to `dot10`. Each slot has its own variable, so a parent decides what it looks like. */
+export const AllStageDotSlots: Story = {
+  render: (args) => (
+    <div className="space-y-3">
+      {SLOT_NUMBERS.map((slot) => (
+        <JobCard
+          key={slot}
+          {...args}
+          job={{ ...baseJob, title: `Stage slot ${slot}`, stage: { label: `dot${slot}`, color: `dot${slot}` } }}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const slot of SLOT_NUMBERS) {
+      await expectColor(
+        canvas.getByText(`dot${slot}`, { selector: "span" }).previousElementSibling as HTMLElement,
+        "backgroundColor",
+        `var(--color-${SLOT_COLORS[slot - 1]}-500)`,
+      )
+    }
+  },
+}
+
+/** Without a color the dot takes `--job-card-summary-stage-dot`. Here a wrapper sets it, so the dot is purple. */
+export const StageDotDefaultFromVariable: Story = {
+  args: { job: { ...baseJob, stage: { label: "Waiting" } } },
+  decorators: [
+    (Story) => (
+      <div style={{ "--job-card-summary-stage-dot": "rgb(128, 0, 128)" } as CSSProperties}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const label = within(canvasElement).getByText("Waiting")
+    await expectColor(label.previousElementSibling as HTMLElement, "backgroundColor", "rgb(128, 0, 128)")
+  },
+}
+
+/**
+ * A slot follows its own variable. A wrapper sets slot 2, so `dot2` changes,
+ * and so does the old name `yellow`, which is an alias for slot 2. Slot 3 is untouched.
+ */
+export const StageDotSlotFromVariable: Story = {
+  render: (args) => (
+    <div style={{ "--job-card-summary-stage-dot-2": "rgb(0, 0, 255)" } as CSSProperties}>
+      <JobCard {...args} job={{ ...baseJob, title: "Slot", stage: { label: "Slot two", color: "dot2" } }} />
+      <JobCard {...args} job={{ ...baseJob, title: "Alias", stage: { label: "Old name", color: "yellow" } }} />
+      <JobCard {...args} job={{ ...baseJob, title: "Other", stage: { label: "Slot three", color: "dot3" } }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const dot = (label: string) =>
+      canvas.getByText(label, { selector: "span" }).previousElementSibling as HTMLElement
+    await expectColor(dot("Slot two"), "backgroundColor", "rgb(0, 0, 255)")
+    await expectColor(dot("Old name"), "backgroundColor", "rgb(0, 0, 255)")
+    await expectColor(dot("Slot three"), "backgroundColor", "var(--color-red-500)")
+  },
+}
+
 /** Short grey lines, such as who created the job and when. */
 export const WithDetails: Story = {
   args: {
@@ -211,7 +300,49 @@ export const WithBadge: Story = {
   },
 }
 
-/** Every badge colour. */
+/** A badge can name a numbered slot, `badge1` to `badge10`, with its own variable. */
+export const AllBadgeSlots: Story = {
+  render: (args) => (
+    <div className="space-y-3">
+      {SLOT_NUMBERS.map((slot) => (
+        <JobCard
+          key={slot}
+          {...args}
+          job={{ ...baseJob, title: `Badge slot ${slot}`, badge: { label: `badge${slot}`, color: `badge${slot}` } }}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const slot of SLOT_NUMBERS) {
+      await expectColor(
+        canvas.getByText(`badge${slot}`),
+        "backgroundColor",
+        `var(--color-${SLOT_COLORS[slot - 1]}-300)`,
+      )
+    }
+  },
+}
+
+/** A badge slot follows its own variable, and so does the old color name that aliases it. Here `--job-card-badge-2-bg` is changed. */
+export const BadgeSlotFromVariable: Story = {
+  render: (args) => (
+    <div style={{ "--job-card-badge-2-bg": "rgb(0, 0, 255)" } as CSSProperties}>
+      <JobCard {...args} job={{ ...baseJob, title: "Slot", badge: { label: "Slot two", color: "badge2" } }} />
+      <JobCard {...args} job={{ ...baseJob, title: "Alias", badge: { label: "Old name", color: "yellow" } }} />
+      <JobCard {...args} job={{ ...baseJob, title: "Other", badge: { label: "Slot three", color: "badge3" } }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expectColor(canvas.getByText("Slot two"), "backgroundColor", "rgb(0, 0, 255)")
+    await expectColor(canvas.getByText("Old name"), "backgroundColor", "rgb(0, 0, 255)")
+    await expectColor(canvas.getByText("Slot three"), "backgroundColor", "var(--color-red-300)")
+  },
+}
+
+/** Every old badge color name. They still work, as aliases for slots 1 to 7. */
 export const AllBadgeColors: Story = {
   render: (args) => (
     <div className="space-y-3">
@@ -238,6 +369,14 @@ export const WithGrayBadge: Story = {
   args: { job: { ...baseJob, badge: { label: "Silver", color: "gray" } } },
   play: async ({ canvasElement }) => {
     await expectColor(within(canvasElement).getByText("Silver"), "backgroundColor", "var(--color-gray-300)")
+  },
+}
+
+/** A badge can also take any CSS color, which the named color variables don't change. */
+export const CustomBadgeColor: Story = {
+  args: { job: { ...baseJob, badge: { label: "Custom", color: "#0ea5e9" } } },
+  play: async ({ canvasElement }) => {
+    await expectColor(within(canvasElement).getByText("Custom"), "backgroundColor", "#0ea5e9")
   },
 }
 
@@ -415,8 +554,9 @@ export const Everything: Story = {
  * objects, pick a leading or expanded content example, or add a class name.
  */
 export const Playground: Story = {
+  render: (args) => <JobCard {...args} job={withIcons(args.job)} />,
   args: {
-    job: fullJob,
+    job: withoutIcons(fullJob),
     action: { label: "↻ Send back for another run", onClick: fn() },
     leadingContent: "checkbox" as never,
     expandedContent: "note" as never,
@@ -428,6 +568,9 @@ export const Playground: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Select job" })).toBeInTheDocument()
     await expect(canvas.getByText("Waiting on a customer reply.")).toBeInTheDocument()
     await expect(getCard(canvasElement)).toHaveClass("shadow-lg")
+    // The icons are put back by label, because the job arg can't carry them.
+    await expect(canvas.getByText("Urgent").querySelector("svg")).not.toBeNull()
+    await expect(canvas.getByText("2 items need setting up").querySelector("svg")).not.toBeNull()
   },
 }
 
@@ -468,7 +611,7 @@ export const ThemeVariables: Story = {
  *
  * - `--job-card-success-bg`: red
  * - `--job-card-success-border`: blue
- * - `--job-card-badge-yellow-bg`: green
+ * - `--job-card-badge-2-bg`: green (the badge uses the old name yellow, an alias for slot 2)
  * - `--job-card-banner-bg`: yellow
  * - `--job-card-banner-border`: purple
  * - `--job-card-action-bg`: dark blue-grey
@@ -494,7 +637,7 @@ export const ParentOverrides: Story = {
           {
             "--job-card-success-bg": "rgb(255, 0, 0)",
             "--job-card-success-border": "rgb(0, 0, 255)",
-            "--job-card-badge-yellow-bg": "rgb(0, 128, 0)",
+            "--job-card-badge-2-bg": "rgb(0, 128, 0)",
             "--job-card-banner-bg": "rgb(255, 255, 0)",
             "--job-card-banner-border": "rgb(128, 0, 128)",
             "--job-card-action-bg": "rgb(10, 20, 30)",
