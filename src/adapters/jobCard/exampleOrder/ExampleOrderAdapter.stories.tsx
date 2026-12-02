@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { JobCard } from "@/components"
 import type { ExampleOrder } from "./ExampleOrder"
+import { expectColor } from "@/components/jobCard/jobCardStoryHelpers"
 import { toJobCardData, type ToJobCardDataOptions } from "./toJobCardData"
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
@@ -79,7 +80,8 @@ const getCard = (canvasElement: HTMLElement) =>
 export const NewOrder: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(getCard(canvasElement)).toHaveClass("border-green-400", "bg-green-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-green-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-green-50)")
     await expect(canvas.getByText("New")).toBeInTheDocument()
     await expect(canvas.getByText("Silver")).toBeInTheDocument()
     await expect(canvas.getByText("Created: 1 Nov 2026")).toBeInTheDocument()
@@ -90,7 +92,8 @@ export const NewOrder: Story = {
 export const DueSoon: Story = {
   args: { order: { ...baseOrder, createdAt: NOW - 3 * DAY_IN_MS, status: "in-progress" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-orange-400", "bg-orange-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-orange-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-orange-50)")
   },
 }
 
@@ -98,7 +101,8 @@ export const DueSoon: Story = {
 export const Overdue: Story = {
   args: { order: { ...baseOrder, createdAt: NOW - 10 * DAY_IN_MS, status: "in-progress" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-red-400", "bg-red-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-red-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-red-50)")
   },
 }
 
@@ -114,7 +118,8 @@ export const AgeStopsWhenReady: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(getCard(canvasElement)).toHaveClass("border-green-400", "bg-green-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-green-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-green-50)")
     await expect(canvas.getByText("Ready to ship")).toBeInTheDocument()
   },
 }
@@ -124,7 +129,8 @@ export const Shipped: Story = {
   args: { order: { ...baseOrder, createdAt: NOW - 10 * DAY_IN_MS, status: "shipped" } },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    await expect(getCard(canvasElement)).toHaveClass("border-gray-300", "bg-gray-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-gray-300)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-gray-50)")
     await userEvent.click(canvas.getByRole("button", { name: "Reopen order" }))
     await expect(args.onReopen).toHaveBeenCalledOnce()
   },
@@ -146,7 +152,7 @@ export const GoldInternalFreight: Story = {
   args: { order: { ...baseOrder, tier: "gold", isInternal: true, needsFreight: true } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("Gold")).toHaveClass("bg-yellow-300")
+    await expectColor(canvas.getByText("Gold"), "backgroundColor", "var(--color-yellow-300)")
     await expect(canvas.getByText("Internal")).toBeInTheDocument()
     await expect(canvas.getByText("Freight")).toBeInTheDocument()
   },
@@ -209,7 +215,8 @@ export const SummaryView: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     // Ten days old would be red in the full view. The summary ignores age.
-    await expect(getCard(canvasElement)).toHaveClass("border-gray-300", "bg-gray-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-gray-300)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-gray-50)")
     await expect(canvas.getByText("ORD-1001")).toBeInTheDocument()
     await expect(canvas.getByText("Urgent")).toBeInTheDocument()
     await expect(canvas.queryByText("New")).not.toBeInTheDocument()
