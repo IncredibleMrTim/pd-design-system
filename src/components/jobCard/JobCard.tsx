@@ -12,10 +12,14 @@ import type { JobCardAction, JobCardData, JobCardTone } from "./JobCardTypes"
 // Fixed palette colours on purpose: the shadcn theme tokens have no success or
 // warning colours to map them to.
 const CARD_TONE_CLASSES: Record<JobCardTone, string> = {
-  success: "border-green-400 bg-green-50",
-  warning: "border-orange-400 bg-orange-50",
-  danger: "border-red-400 bg-red-50",
-  neutral: "border-gray-300 bg-gray-50",
+  success:
+    "border-(--job-card-success-border,var(--color-green-400)) bg-(--job-card-success-bg,var(--color-green-50))",
+  warning:
+    "border-(--job-card-warning-border,var(--color-orange-400)) bg-(--job-card-warning-bg,var(--color-orange-50))",
+  danger:
+    "border-(--job-card-danger-border,var(--color-red-400)) bg-(--job-card-danger-bg,var(--color-red-50))",
+  neutral:
+    "border-(--job-card-neutral-border,var(--color-gray-300)) bg-(--job-card-neutral-bg,var(--color-gray-50))",
 }
 
 export interface JobCardProps {
@@ -52,7 +56,28 @@ export interface JobCardProps {
  *
  * - Leave a field out and its part of the card disappears.
  * - Pills marked `priority` lead, split from the others by a rule.
- * - The colour comes from `job.tone` only.
+ * - The card's colors come from `job.tone`, and can be changed with CSS
+ *   variables (see below).
+ *
+ * ## Changing colors with CSS variables
+ *
+ * Every color on the card is read from a CSS variable, such as
+ * `--job-card-banner-bg`, with a default color as the fallback. To recolor the
+ * cards, set the variable on any element around them. No props are needed:
+ *
+ *     .my-app {
+ *       --job-card-success-bg: #dcfce7;
+ *       --job-card-banner-bg: #fef3c7;
+ *     }
+ *
+ * Variables inherit, so one set on `:root` changes every card, and one set on a
+ * wrapper changes only the cards inside it. Set just the ones you want to
+ * change. Any you leave out keep their default. Use any CSS color, and spell the
+ * name exactly, because a misspelled variable is ignored without a warning.
+ *
+ * The CSS variables panel below lists every variable with what it sets and its
+ * default. The Theme Variables story lets you try them, and Parent Overrides
+ * shows the same thing as a test.
  */
 export const JobCard = ({
   job,
@@ -85,7 +110,9 @@ export const JobCard = ({
 
         {(job.badge || hasPills) && (
           <div className="flex gap-2 text-xs">
-            {job.badge && <JobCardBadgeBlock badge={job.badge} hasPills={hasPills} />}
+            {job.badge && (
+              <JobCardBadgeBlock badge={job.badge} hasPills={hasPills} />
+            )}
             {hasPills && <JobCardPillList pills={job.pills ?? []} />}
           </div>
         )}
@@ -98,7 +125,13 @@ export const JobCard = ({
               event.stopPropagation()
               action.onClick()
             }}
-            className="w-full mt-3 bg-white border border-gray-300 text-gray-700 rounded-lg py-2.5 text-sm font-normal hover:bg-gray-50"
+            className={cn(
+              "w-full mt-3 border rounded-lg py-2.5 text-sm font-normal",
+              "bg-(--job-card-action-bg,var(--color-white))",
+              "border-(--job-card-action-border,var(--color-gray-300))",
+              "text-(--job-card-action-text,var(--color-gray-700))",
+              "hover:bg-(--job-card-action-hover-bg,var(--color-gray-50))",
+            )}
             variant="outline"
             disabled={action.disabled}
           >

@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { Flag, GripVertical, Lock, PackagePlus, Zap } from "lucide-react"
+import type { CSSProperties } from "react"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { JobCard } from "./JobCard"
 import type { JobCardColor, JobCardData, JobCardPillTone } from "./JobCardTypes"
+import { JobCardDocsPage } from "./JobCardDocsPage"
+import { expectColor, toVariableStyle } from "./jobCardStoryHelpers"
+import { JOB_CARD_VARIABLES } from "./jobCardVariables"
 
 const baseJob: JobCardData = {
   title: "PO-1001",
@@ -32,6 +36,7 @@ const meta = {
   title: "Components/JobCard",
   component: JobCard,
   tags: ["autodocs"],
+  parameters: { docs: { page: JobCardDocsPage } },
   args: {
     job: baseJob,
     onClick: fn(),
@@ -88,7 +93,8 @@ export const TitleOnly: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText("PO-1001")).toBeInTheDocument()
     await expect(getCard(canvasElement)).not.toHaveClass("cursor-pointer")
-    await expect(getCard(canvasElement)).toHaveClass("border-gray-300", "bg-gray-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-gray-300)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-gray-50)")
   },
 }
 
@@ -114,7 +120,8 @@ export const Clickable: Story = {
 export const ToneSuccess: Story = {
   args: { job: { ...baseJob, tone: "success" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-green-400", "bg-green-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-green-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-green-50)")
   },
 }
 
@@ -122,7 +129,8 @@ export const ToneSuccess: Story = {
 export const ToneWarning: Story = {
   args: { job: { ...baseJob, tone: "warning" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-orange-400", "bg-orange-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-orange-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-orange-50)")
   },
 }
 
@@ -130,7 +138,8 @@ export const ToneWarning: Story = {
 export const ToneDanger: Story = {
   args: { job: { ...baseJob, tone: "danger" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-red-400", "bg-red-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-red-400)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-red-50)")
   },
 }
 
@@ -138,7 +147,8 @@ export const ToneDanger: Story = {
 export const ToneNeutral: Story = {
   args: { job: { ...baseJob, tone: "neutral" } },
   play: async ({ canvasElement }) => {
-    await expect(getCard(canvasElement)).toHaveClass("border-gray-300", "bg-gray-50")
+    await expectColor(getCard(canvasElement), "borderTopColor", "var(--color-gray-300)")
+    await expectColor(getCard(canvasElement), "backgroundColor", "var(--color-gray-50)")
   },
 }
 
@@ -197,7 +207,7 @@ export const WithCallouts: Story = {
 export const WithBadge: Story = {
   args: { job: { ...baseJob, badge: { label: "Gold", color: "yellow" } } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("Gold")).toHaveClass("bg-yellow-300")
+    await expectColor(within(canvasElement).getByText("Gold"), "backgroundColor", "var(--color-yellow-300)")
   },
 }
 
@@ -218,8 +228,8 @@ export const AllBadgeColors: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("gray")).toHaveClass("bg-gray-300")
-    await expect(canvas.getByText("purple")).toHaveClass("bg-purple-300")
+    await expectColor(canvas.getByText("gray"), "backgroundColor", "var(--color-gray-300)")
+    await expectColor(canvas.getByText("purple"), "backgroundColor", "var(--color-purple-300)")
   },
 }
 
@@ -227,7 +237,7 @@ export const AllBadgeColors: Story = {
 export const WithGrayBadge: Story = {
   args: { job: { ...baseJob, badge: { label: "Silver", color: "gray" } } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("Silver")).toHaveClass("bg-gray-300")
+    await expectColor(within(canvasElement).getByText("Silver"), "backgroundColor", "var(--color-gray-300)")
   },
 }
 
@@ -308,9 +318,9 @@ export const AllPillTones: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText("critical")).toHaveClass("bg-red-500")
-    await expect(canvas.getByText("warning")).toHaveClass("bg-yellow-300")
-    await expect(canvas.getByText("danger")).toHaveClass("bg-red-400")
+    await expectColor(canvas.getByText("critical"), "backgroundColor", "var(--color-red-500)")
+    await expectColor(canvas.getByText("warning"), "backgroundColor", "var(--color-yellow-300)")
+    await expectColor(canvas.getByText("danger"), "backgroundColor", "var(--color-red-400)")
     await expect(canvas.getByText("dashed")).toHaveClass("border-dashed")
   },
 }
@@ -325,7 +335,9 @@ export const WithBanner: Story = {
   },
   play: async ({ canvasElement }) => {
     const banner = within(canvasElement).getByText("3 items need setting up")
-    await expect(banner).toHaveClass("bg-blue-50", "border-blue-300", "text-gray-600")
+    await expectColor(banner, "backgroundColor", "var(--color-blue-50)")
+    await expectColor(banner, "borderTopColor", "var(--color-blue-300)")
+    await expectColor(banner, "color", "var(--color-gray-600)")
     await expect(banner).not.toHaveClass("font-bold")
     await expect(banner.querySelector("svg")).not.toBeNull()
   },
@@ -416,5 +428,98 @@ export const Playground: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Select job" })).toBeInTheDocument()
     await expect(canvas.getByText("Waiting on a customer reply.")).toBeInTheDocument()
     await expect(getCard(canvasElement)).toHaveClass("shadow-lg")
+  },
+}
+
+/**
+ * Every colour variable the card reads, as a colour picker in the Controls
+ * panel, grouped by part. Pick a colour to set that variable on a wrapper, the
+ * same way a using app would. A variable you haven't set keeps its default.
+ */
+export const ThemeVariables: Story = {
+  args: {
+    job: fullJob,
+    action: { label: "↻ Send back for another run", onClick: fn() },
+  },
+  argTypes: Object.fromEntries(
+    JOB_CARD_VARIABLES.map(({ name, group }) => [
+      name,
+      { name, control: "color", table: { category: group } },
+    ]),
+  ),
+  decorators: [
+    (Story, { args }) => (
+      <div style={toVariableStyle(args as Record<string, unknown>)}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("PO-1001")).toBeInTheDocument()
+  },
+}
+
+/**
+ * **Test case.** Its colours are fixed so the check can compare them exactly,
+ * so use Theme Variables to try your own.
+ *
+ * A using app recolours the cards by setting CSS variables on a wrapper, with
+ * no props. Here the wrapper sets six of them:
+ *
+ * - `--job-card-success-bg`: red
+ * - `--job-card-success-border`: blue
+ * - `--job-card-badge-yellow-bg`: green
+ * - `--job-card-banner-bg`: yellow
+ * - `--job-card-banner-border`: purple
+ * - `--job-card-action-bg`: dark blue-grey
+ *
+ * The test checks the card, badge, banner and button show those colours. It
+ * also checks that anything left unset keeps its default: the banner text is
+ * still grey.
+ */
+export const ParentOverrides: Story = {
+  name: "Parent Overrides (test case)",
+  args: {
+    job: {
+      ...fullJob,
+      tone: "success",
+      badge: { label: "Gold", color: "yellow" },
+    },
+    action: { label: "↻ Send back for another run", onClick: fn() },
+  },
+  decorators: [
+    (Story) => (
+      <div
+        style={
+          {
+            "--job-card-success-bg": "rgb(255, 0, 0)",
+            "--job-card-success-border": "rgb(0, 0, 255)",
+            "--job-card-badge-yellow-bg": "rgb(0, 128, 0)",
+            "--job-card-banner-bg": "rgb(255, 255, 0)",
+            "--job-card-banner-border": "rgb(128, 0, 128)",
+            "--job-card-action-bg": "rgb(10, 20, 30)",
+          } as CSSProperties
+        }
+      >
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const card = getCard(canvasElement)
+    await expectColor(card, "backgroundColor", "rgb(255, 0, 0)")
+    await expectColor(card, "borderTopColor", "rgb(0, 0, 255)")
+    await expectColor(canvas.getByText("Gold"), "backgroundColor", "rgb(0, 128, 0)")
+    const banner = canvas.getByText("2 items need setting up")
+    await expectColor(banner, "backgroundColor", "rgb(255, 255, 0)")
+    await expectColor(banner, "borderTopColor", "rgb(128, 0, 128)")
+    // Not set by the parent, so it keeps the default.
+    await expectColor(banner, "color", "var(--color-gray-600)")
+    await expectColor(
+      canvas.getByRole("button", { name: /send back/i }),
+      "backgroundColor",
+      "rgb(10, 20, 30)",
+    )
   },
 }

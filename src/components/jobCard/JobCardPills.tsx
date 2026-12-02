@@ -6,16 +6,24 @@ const PILL_BASE =
   "flex items-center gap-1 h-5 rounded-full text-center text-[10px] md:text-xs [&>svg]:w-3 [&>svg]:h-3"
 
 const PILL_TONE_CLASSES: Record<JobCardPillTone, string> = {
-  critical: "px-3 bg-red-500 text-white font-bold shadow-md shadow-red-900/70",
-  warning: "px-3 bg-yellow-300 text-gray-900 font-bold shadow-md shadow-yellow-800/70",
-  danger: "px-4 border bg-red-400 text-white shadow",
-  red: "px-4 border bg-red-200 shadow",
-  orange: "px-4 border bg-orange-200 shadow",
-  green: "px-4 border bg-green-200 shadow",
-  blue: "px-4 border bg-blue-200 shadow",
-  purple: "px-4 border bg-purple-200 shadow",
-  outline: "px-3 border border-gray-300 bg-white text-gray-600",
-  dashed: "px-3 border border-dashed border-gray-400 bg-white text-gray-600",
+  critical:
+    "px-3 font-bold shadow-md shadow-red-900/70 bg-(--job-card-pill-critical-bg,var(--color-red-500)) text-(--job-card-pill-critical-text,var(--color-white))",
+  warning:
+    "px-3 font-bold shadow-md shadow-yellow-800/70 bg-(--job-card-pill-warning-bg,var(--color-yellow-300)) text-(--job-card-pill-warning-text,var(--color-gray-900))",
+  danger:
+    "px-4 border shadow bg-(--job-card-pill-danger-bg,var(--color-red-400)) text-(--job-card-pill-danger-text,var(--color-white))",
+  red: "px-4 border shadow bg-(--job-card-pill-red-bg,var(--color-red-200))",
+  orange:
+    "px-4 border shadow bg-(--job-card-pill-orange-bg,var(--color-orange-200))",
+  green:
+    "px-4 border shadow bg-(--job-card-pill-green-bg,var(--color-green-200))",
+  blue: "px-4 border shadow bg-(--job-card-pill-blue-bg,var(--color-blue-200))",
+  purple:
+    "px-4 border shadow bg-(--job-card-pill-purple-bg,var(--color-purple-200))",
+  outline:
+    "px-3 border bg-(--job-card-pill-outline-bg,var(--color-white)) border-(--job-card-pill-outline-border,var(--color-gray-300)) text-(--job-card-pill-outline-text,var(--color-gray-600))",
+  dashed:
+    "px-3 border border-dashed bg-(--job-card-pill-dashed-bg,var(--color-white)) border-(--job-card-pill-dashed-border,var(--color-gray-400)) text-(--job-card-pill-dashed-text,var(--color-gray-600))",
 }
 
 /** One pill: a small rounded label, with an optional icon before the words. */
