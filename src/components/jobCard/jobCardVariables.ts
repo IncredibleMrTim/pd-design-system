@@ -1,8 +1,4 @@
-import type {
-  JobCardColor,
-  JobCardPillTone,
-  JobCardTone,
-} from "./JobCardTypes"
+import type { JobCardPillTone, JobCardTone } from "./JobCardTypes"
 
 /**
  * What each group of variables covers, shown under its heading on the docs
@@ -14,8 +10,10 @@ export const JOB_CARD_GROUP_DESCRIPTIONS = {
   Text: "The words on the card: the subtitle, detail lines, stage label and description. The job title takes the text color of whatever the card sits in.",
   Callouts:
     "The bordered boxes of text under the description, one box per callout.",
+  "Stage dot":
+    "The dot beside the stage label. A stage that names a slot (dot1 to dot10) takes that slot's variable, so a parent app decides what each slot looks like. A stage with no color gets the default one, and a stage with any other CSS color keeps it, so no variable changes that. The old color names (gray, yellow and so on) are aliases for slots 1 to 7.",
   Badges:
-    "The block of color beside the pills. Only the background changes, with one variable for each badge color.",
+    "The block of color beside the pills. Only the background changes. A badge that names a slot (badge1 to badge10) takes that slot's variable, so a parent app decides what each slot looks like. The old color names (gray, yellow and so on) are aliases for slots 1 to 7, and any other CSS color is used as given.",
   Pills:
     "The small rounded labels. Every tone has a background. Critical, warning and danger also set the text color, and outline and dashed set the text and the border.",
   Banner: "The notice bar across the bottom of the card.",
@@ -51,7 +49,8 @@ const CARD_TONES: Record<JobCardTone, { bg: string; border: string }> = {
   neutral: { bg: "gray 50", border: "gray 300" },
 }
 
-const BADGE_COLORS = [
+/** Slots 1 to 7 start as the old named colors, 8 to 10 start grey. */
+const SLOT_COLORS = [
   "gray",
   "yellow",
   "red",
@@ -59,7 +58,10 @@ const BADGE_COLORS = [
   "green",
   "blue",
   "purple",
-] satisfies JobCardColor[]
+  "gray",
+  "gray",
+  "gray",
+]
 
 /** The parts of each pill tone that can be recolored, with their fallbacks. */
 const PILL_FALLBACKS: Record<JobCardPillTone, Record<string, string>> = {
@@ -100,12 +102,16 @@ export const JOB_CARD_VARIABLES: JobCardVariable[] = [
   ]),
   variable("summary-subtitle", "Text", "The subtitle", "gray 600"),
   variable("summary-details", "Text", "The detail lines", "gray 400"),
-  variable("summary-stage", "Text", "The stage label (the dot comes from the job)", "gray 900"),
+  variable("summary-stage", "Text", "The stage label", "gray 900"),
   variable("summary-description", "Text", "The description", "gray 700"),
+  variable("summary-stage-dot", "Stage dot", "The dot when the stage has no color", "gray 500"),
+  ...SLOT_COLORS.map((color, index) =>
+    variable(`summary-stage-dot-${index + 1}`, "Stage dot", `The dot of a stage using dot${index + 1}`, `${color} 500`),
+  ),
   variable("summary-callout-bg", "Callouts", "Background of a callout box", "white"),
   variable("summary-callout-border", "Callouts", "Border of a callout box", "the theme border color"),
-  ...BADGE_COLORS.map((color) =>
-    variable(`badge-${color}-bg`, "Badges", `Background of a ${color} badge`, `${color} 300`),
+  ...SLOT_COLORS.map((color, index) =>
+    variable(`badge-${index + 1}-bg`, "Badges", `Background of a badge using badge${index + 1}`, `${color} 300`),
   ),
   ...Object.entries(PILL_FALLBACKS).flatMap(([tone, parts]) =>
     Object.entries(parts).map(([part, fallback]) =>
